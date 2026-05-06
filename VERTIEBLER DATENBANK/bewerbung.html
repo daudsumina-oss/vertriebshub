@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vertriebler Registrierung – VertriebsHub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Inter',sans-serif; background:#f5f6fa; color:#1e293b;
+      min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+    .container { width:100%; max-width:580px; }
+    .logo {
+      text-align:center; margin-bottom:32px;
+    }
+    .logo h1 {
+      font-size:1.6rem; font-weight:800;
+      background:linear-gradient(135deg,#6366f1,#8b5cf6);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .logo p { color:#64748b; font-size:.88rem; margin-top:6px; }
+
+    .card {
+      background:#fff; border:1px solid rgba(0,0,0,0.08); border-radius:16px;
+      padding:36px; box-shadow:0 4px 24px rgba(0,0,0,0.06);
+    }
+    .card h2 { font-size:1.2rem; font-weight:700; margin-bottom:6px; }
+    .card .subtitle { font-size:.85rem; color:#64748b; margin-bottom:28px; }
+
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .form-group { display:flex; flex-direction:column; gap:6px; }
+    .form-group.full { grid-column:1/-1; }
+    .form-group label { font-size:.8rem; font-weight:600; color:#64748b; }
+    .form-group input, .form-group select, .form-group textarea {
+      background:#f5f6fa; border:1px solid rgba(0,0,0,0.1); border-radius:12px;
+      padding:12px 14px; color:#1e293b; font-size:.9rem; font-family:inherit;
+      transition:border-color .3s; outline:none;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:#6366f1; }
+    .form-group textarea { resize:vertical; min-height:80px; }
+    .form-group select option { background:#fff; }
+    .required { color:#ef4444; }
+
+    .btn-submit {
+      width:100%; margin-top:28px; padding:14px; border:none; border-radius:12px;
+      background:linear-gradient(135deg,#6366f1,#8b5cf6); color:white;
+      font-size:1rem; font-weight:700; font-family:inherit; cursor:pointer;
+      transition:all .3s; box-shadow:0 4px 16px rgba(99,102,241,0.3);
+    }
+    .btn-submit:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(99,102,241,0.4); }
+    .btn-submit:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+
+    .success-screen { display:none; text-align:center; padding:40px 20px; }
+    .success-screen .icon { font-size:4rem; margin-bottom:16px; }
+    .success-screen h2 { font-size:1.3rem; margin-bottom:10px; color:#10b981; }
+    .success-screen p { color:#64748b; font-size:.9rem; line-height:1.6; }
+
+    .footer { text-align:center; margin-top:24px; font-size:.72rem; color:#94a3b8; }
+
+    @media(max-width:500px) {
+      .form-grid { grid-template-columns:1fr; }
+      .card { padding:24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo">
+    <h1>📊 VertriebsHub</h1>
+    <p>Vertriebler Registrierung</p>
+  </div>
+
+  <div class="card">
+    <!-- FORM -->
+    <div id="form-view">
+      <h2>Ihre Daten eingeben</h2>
+      <p class="subtitle">Bitte füllen Sie das Formular aus. Ihre Daten werden direkt an den Vertriebsleiter übermittelt.</p>
+
+      <form id="reg-form" onsubmit="submitForm(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Vorname <span class="required">*</span></label>
+            <input type="text" id="firstName" required placeholder="Ihr Vorname">
+          </div>
+          <div class="form-group">
+            <label>Nachname <span class="required">*</span></label>
+            <input type="text" id="lastName" required placeholder="Ihr Nachname">
+          </div>
+          <div class="form-group">
+            <label>E-Mail</label>
+            <input type="email" id="email" placeholder="ihre@email.de">
+          </div>
+          <div class="form-group">
+            <label>Handynummer <span class="required">*</span></label>
+            <input type="tel" id="phone" required placeholder="+49 123 456789">
+          </div>
+          <div class="form-group full">
+            <label>Adresse <span class="required">*</span></label>
+            <input type="text" id="address" required placeholder="Straße, Hausnr., PLZ, Stadt">
+          </div>
+          <div class="form-group full">
+            <label>Berufserfahrung im Vertrieb</label>
+            <select id="experience">
+              <option value="">— Bitte wählen —</option>
+              <option value="keine">Keine Erfahrung</option>
+              <option value="1-2">1–2 Jahre</option>
+              <option value="3-5">3–5 Jahre</option>
+              <option value="5+">Mehr als 5 Jahre</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Über mich / Motivation</label>
+            <textarea id="motivation" placeholder="Erzählen Sie kurz über sich und warum Sie im Vertrieb arbeiten möchten..."></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit" id="submit-btn">📨 Registrierung absenden</button>
+      </form>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-screen" id="success-view">
+      <div class="icon">✅</div>
+      <h2>Erfolgreich registriert!</h2>
+      <p>Vielen Dank für Ihre Anmeldung. Ihre Daten wurden an den Vertriebsleiter übermittelt.<br><br>
+      Sie werden in Kürze kontaktiert.</p>
+    </div>
+  </div>
+
+  <div class="footer">© 2026 VertriebsHub – Qualifikations-Management</div>
+</div>
+
+<script>
+function submitForm(e) {
+  e.preventDefault();
+  const data = {
+    id: 'v_ext_'+Date.now()+'_'+Math.random().toString(36).substr(2,6),
+    firstName: document.getElementById('firstName').value.trim(),
+    lastName: document.getElementById('lastName').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    address: document.getElementById('address').value.trim(),
+    contractType: 'hgb84',
+    teamleiter: '',
+    startDate: new Date().toISOString().split('T')[0],
+    notes: buildNotes(),
+    xp: 0,
+    ratings: {},
+    ratingHistory: [],
+    status: 'neu',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+
+  // Load existing data and append
+  let existing = [];
+  try { existing = JSON.parse(localStorage.getItem('vertriebler') || '[]'); } catch(e) { existing = []; }
+  existing.push(data);
+  localStorage.setItem('vertriebler', JSON.stringify(existing));
+
+  // Show success
+  document.getElementById('form-view').style.display = 'none';
+  document.getElementById('success-view').style.display = 'block';
+}
+
+function buildNotes() {
+  const parts = [];
+  const exp = document.getElementById('experience').value;
+  const mot = document.getElementById('motivation').value.trim();
+  if(exp) parts.push('Erfahrung: ' + document.getElementById('experience').selectedOptions[0].text);
+  if(mot) parts.push('Motivation: ' + mot);
+  parts.push('📨 Externe Registrierung am ' + new Date().toLocaleDateString('de-DE'));
+  return parts.join('\n');
+}
+</script>
+</body>
+</html>

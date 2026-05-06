@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Digitale Vertriebler-Datenbank mit Qualifikations- und Erfahrungspunkte-System">
+  <title>Vertriebler Datenbank – Qualifikation & Bewertung</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <h1>📊 VertriebsHub</h1>
+      <p>Qualifikations-Management</p>
+    </div>
+    <form onsubmit="doLogin(event)">
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>Benutzername</label>
+        <input type="text" id="login-user" required placeholder="Benutzername eingeben" autofocus>
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>Passwort</label>
+        <input type="password" id="login-pass" required placeholder="Passwort eingeben">
+      </div>
+      <div id="login-error" style="color:#ef4444;font-size:.82rem;min-height:22px;margin-bottom:8px;"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;">🔐 Anmelden</button>
+    </form>
+  </div>
+</div>
+
+<!-- Mobile Toggle -->
+<button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="app-sidebar" style="display:none;">
+  <div class="sidebar-header">
+    <h1>📊 VertriebsHub</h1>
+    <p>Qualifikations-Management</p>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="icon">🏠</span> Dashboard
+    </a>
+    <a class="nav-item" data-page="list" onclick="navigate('list')">
+      <span class="icon">👥</span> Vertriebler
+    </a>
+    <a class="nav-item admin-only" data-page="add" onclick="navigate('add')">
+      <span class="icon">➕</span> Neu hinzufügen
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div id="user-info" style="margin-bottom:10px;font-size:.8rem;"></div>
+    <button class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;" onclick="doLogout()">🚪 Abmelden</button>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main" id="app-main" style="display:none;">
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="section active" id="section-dashboard">
+    <div class="page-header">
+      <h2>Dashboard</h2>
+      <p>Übersicht über Ihr Vertriebsteam</p>
+    </div>
+    <div class="page-content">
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:1rem;margin-bottom:16px;">Positions-Verteilung</h3>
+          <div class="level-dist" id="level-dist"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1rem;margin-bottom:16px;">Letzte Aktivitäten</h3>
+          <div class="activity-list" id="dashboard-activities"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VERTRIEBLER LIST ===== -->
+  <div class="section" id="section-list">
+    <div class="page-header">
+      <h2>Vertriebler</h2>
+      <p>Alle Vertriebsmitarbeiter im Überblick</p>
+    </div>
+    <div class="page-content">
+      <div class="list-header">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="search-input" placeholder="Name suchen..." oninput="renderList()">
+        </div>
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all" onclick="setFilter('all',this)">Alle</button>
+          <button class="filter-btn" data-filter="einstellung" onclick="setFilter('einstellung',this)">Einstellung</button>
+          <button class="filter-btn" data-filter="hgb84" onclick="setFilter('hgb84',this)">HGB §84</button>
+        </div>
+      </div>
+      <div id="vertriebler-grid" style="overflow-x:auto;"></div>
+      <div class="empty-state" id="empty-list" style="display:none;">
+        <div class="icon">👥</div>
+        <h3>Keine Vertriebler gefunden</h3>
+        <p>Fügen Sie Ihren ersten Vertriebler hinzu.</p>
+        <button class="btn btn-primary" style="margin-top:16px;" onclick="navigate('add')">➕ Hinzufügen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADD/EDIT FORM ===== -->
+  <div class="section" id="section-add">
+    <div class="page-header">
+      <h2 id="form-title">Neuen Vertriebler hinzufügen</h2>
+      <p id="form-subtitle">Erfassen Sie die Daten des neuen Vertriebsmitarbeiters</p>
+    </div>
+    <div class="page-content">
+      <div class="card form-card">
+        <form id="vertriebler-form" onsubmit="saveVertriebler(event)">
+          <input type="hidden" id="edit-id">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="firstName">Vorname *</label>
+              <input type="text" id="firstName" required placeholder="Max">
+            </div>
+            <div class="form-group">
+              <label for="lastName">Nachname *</label>
+              <input type="text" id="lastName" required placeholder="Mustermann">
+            </div>
+            <div class="form-group">
+              <label for="email">E-Mail</label>
+              <input type="email" id="email" placeholder="max@beispiel.de">
+            </div>
+            <div class="form-group">
+              <label for="phone">Telefon</label>
+              <input type="tel" id="phone" placeholder="+49 123 456789">
+            </div>
+            <div class="form-group full">
+              <label for="address">Adresse</label>
+              <input type="text" id="address" placeholder="Straße, Hausnr., PLZ, Stadt">
+            </div>
+            <div class="form-group">
+              <label for="contractType">Vertragsstatus *</label>
+              <select id="contractType" required>
+                <option value="">— Bitte wählen —</option>
+                <option value="einstellung">Einstellung (Festanstellung)</option>
+                <option value="hgb84">HGB §84 (Handelsvertreter)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="teamleiter">Teamleiter (Übergabe)</label>
+              <select id="teamleiter">
+                <option value="">— Noch nicht zugewiesen —</option>
+                <option value="atilla">Atilla</option>
+                <option value="goekhan">Gökhan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="startDate">Startdatum</label>
+              <input type="date" id="startDate">
+            </div>
+            <div class="form-group full">
+              <label for="notes">Notizen</label>
+              <textarea id="notes" placeholder="Zusätzliche Informationen..."></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 Speichern</button>
+            <button type="button" class="btn btn-secondary" onclick="navigate('list')">Abbrechen</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DETAIL VIEW ===== -->
+  <div class="section" id="section-detail">
+    <div class="page-header">
+      <h2>Vertriebler-Profil</h2>
+      <p>Detailansicht und Bewertung</p>
+    </div>
+    <div class="page-content" id="detail-content"></div>
+  </div>
+
+</main>
+
+
+
+<!-- RATING MODAL -->
+<div class="modal-overlay" id="modal-rating">
+  <div class="modal">
+    <h3>⭐ Bewertung abgeben</h3>
+    <p style="font-size:.82rem;color:var(--text2);margin-bottom:16px;" id="rating-modal-name"></p>
+    <div id="rating-categories"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-rating')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveRating()">⭐ Bewertung speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal">
+    <h3>🗑️ Vertriebler löschen</h3>
+    <p class="confirm-msg" id="delete-msg"></p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-delete')">Abbrechen</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">🗑️ Endgültig löschen</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
